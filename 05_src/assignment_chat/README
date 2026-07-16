@@ -1,0 +1,30 @@
+
+
+Readme · MD
+Assignment 2: v1, the Research Librarian
+this is supposed to be a chat app built with Gradio and the OpenAI API. The client is V1, a deadpan, mildly overqualified research librarian.
+
+cd 05_src/assignment_chat
+python app.py
+Uses only the course setup: gradio, openai, chromadb, requests. I think for me it doesn;t go all the way through i do get a little stuck at the third part 
+
+These ar the services 
+1. API call. The Useless Facts API. Here the raw fact goes back to the model as a tool result and the system prompt tells the model to rephrase it in Newton's voice, so the output is hopefully never verbatim just because we dont want that 
+
+2. Semantic query. A persistent ChromaDB instance (file persistence in ./chroma_db) holds a small custom corpus of some odd  classic cognitive psychology findings I just did a short summary of them and wrote them in to make it easier for me . 
+Questions about perception, memory, or attention are answered by retrieving the 3 nearest documents and letting the model compose an answer from them.
+
+here the document is embedded once, on first launch, by ChromaDB's default embedding function (all-MiniLM-L6-v2 via sentence-transformers)
+
+3. Web search, here is this is supposed to be a built-in web_search tool of the OpenAI Responses API. Ideally it should be one plain search per question. I thought maybe one search might be ok and it might keep the overall  cost and latency down.
+
+Memory
+Gradio gives the full history on each turn. The app keeps a sliding window of the last 12 messages plus the system prompt, so long conversations stay bounded. I think this is the trimming strategy from the LangGraph short-term memory docs. 
+
+Guardrails
+A regex filter on every incoming message, before it reaches the model. Prompt injection attempts (asking for or trying to override the system prompt) and restricted topics (cats, dogs, horoscopes, zodiac, Taylor Swift) each get a canned in-character refusal.
+The system prompt repeats both rules, so paraphrases that get past the regex are still refused by the model.
+i think one limitation is that the keyword filters false positive sometimes ("hot dogs" trips the dog filter) 
+
+
+readme
